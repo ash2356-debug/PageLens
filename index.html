@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#354eda">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; font-src blob:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PageLens Pro • Text scanner</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="PageLens">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#354eda" stroke="none"/><path stroke="white" stroke-width="2" d="M6 11V8q0-2 2-2h3m10 0h3q2 0 2 2v3M6 21v3q0 2 2 2h3m10 0h3q2 0 2-2v-3M11 12h10m-10 8h7"/><path stroke="#96f4d2" stroke-width="2" d="M5 16h22"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 15v4q0 1 2 1h12q2 0 2-1v-4M12 15V3m-5 5 5-5 5 5"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-4 3 2 5-6 4 5"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M4 5h16M4 10h13M4 15h16M4 20h9"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5m0-11v6h-6"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M16 4H6v17h14v-9M3 8h5m-5 4h5m-5 4h5m4-5 8-9 2 2-8 9-3 1Z"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+<symbol id="i-enlarge" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4 0v-7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+</svg>
+<header><nav><strong><svg><use href="#i-mark"/></svg>PageLens</strong><span class="spacer"></span>
+<span class="private"><svg><use href="#i-lock"/></svg><span id="local">On-device OCR</span></span>
+<button class="soft install-button" hidden id="install"><svg><use href="#i-download"/></svg><span id="install-label">Install</span></button>
+<button class="ghost" id="guideBtn"><svg><use href="#i-help"/></svg>Guide</button></nav></header>
+<main>
+ <div class="intro"><h1>Photo to text</h1><p>Hold your phone parallel to the page. Tap the text to focus.</p></div>
+ <section id="offline-panel" hidden aria-label="Offline setup">
+   <div class="offline-icon"><svg><use href="#i-download"/></svg></div>
+   <div class="offline-body"><strong id="offline-title">Preparing offline files</strong><p id="offline-detail" role="status">Downloading the readers and language models…</p><progress id="offline-progress" max="100" value="0" aria-label="Offline download progress"></progress></div>
+   <button class="soft" id="offline-retry" hidden>Retry</button>
+ </section>
+ <div class="modes" role="group" aria-label="Scan mode">
+  <button data-mode="book" aria-pressed="true"><i><svg><use href="#i-book"/></svg></i><span>Book<small>Printed pages</small></span><b></b></button>
+  <button data-mode="notebook" aria-pressed="false"><i><svg><use href="#i-note"/></svg></i><span>Notebook<small>Handwritten notes</small></span><b></b></button>
+  <button data-mode="diagram" aria-pressed="false"><i><svg><use href="#i-tree"/></svg></i><span>Diagram<small>Labels &amp; captions</small></span><b></b></button>
+ </div>
+ <div id="tray" hidden>
+  <div id="pages" role="group" aria-label="Pages in export order"></div>
+  <div class="row">
+   <button id="add" class="soft"><svg><use href="#i-plus"/></svg>Add photos</button>
+   <button id="moreCam" class="square" title="Take another photo" aria-label="Take another photo"><svg><use href="#i-cam"/></svg></button>
+   <button id="resume" class="primary" hidden>Scan pending</button>
+  </div>
+ </div>
+ <div class="grid">
+  <section id="left">
+   <div class="bar"><svg><use href="#i-photo"/></svg><h2 id="source">Source image</h2><span class="spacer"></span>
+    <span id="format">JPG · PNG · WebP</span>
+    <div id="manage" class="row" hidden>
+     <button id="earlier" title="Move page earlier" aria-label="Move page earlier" class="square"><svg><use href="#i-back"/></svg></button>
+     <button id="later" title="Move page later" aria-label="Move page later" class="square"><svg><use href="#i-arrow"/></svg></button>
+     <button id="remove" title="Remove this page" aria-label="Remove this page" class="square danger"><svg><use href="#i-delete"/></svg></button>
+    </div>
+   </div>
+   <div id="drop">
+    <div id="start">
+     <svg class="art" viewBox="0 0 230 150" fill="none" aria-hidden="true">
+      <ellipse cx="115" cy="133" rx="95" ry="8" fill="#dae2fc"/>
+      <g transform="rotate(-10 110 77)"><rect x="48" y="26" width="126" height="100" rx="8" fill="#c6d2ff" stroke="#899fed" stroke-width="1.5"/></g>
+      <g transform="rotate(6 120 80)"><rect x="62" y="21" width="126" height="102" rx="9" fill="#ebf1ff" stroke="#92a8ef" stroke-width="1.5"/></g>
+      <rect x="53" y="16" width="124" height="109" rx="7" fill="#fff" stroke="#5269d5" stroke-width="2"/>
+      <g id="art-book"><rect x="68" y="32" width="55" height="8" rx="3" fill="#4057bc"/><path d="M70 53h89M70 65h89M70 77h70m-70 16h89M70 105h38" stroke="#a4b4e5" stroke-width="5" stroke-linecap="round"/></g>
+      <g id="art-notebook" style="display:none"><path d="M74 17v107" stroke="#f5ab98" stroke-width="2"/><path d="M55 47h120M55 67h120M55 87h120M55 107h120" stroke="#bed0f6" stroke-width="2"/><path d="M81 45q8-21 12-11t11 8 8-5 12 2m-42 23q10-11 22-3t17-5 17 6 20 0m-76 22q10-12 12-5t14-2 13 5m-40 23q9-18 20-7t17-1 17 7" stroke="#335575" fill="none" stroke-width="3" stroke-linecap="round"/></g>
+      <g id="art-diagram" style="display:none" stroke="#586cc5" stroke-width="2.5"><path d="M115 52v17H84v18m31-18h31v18"/><rect x="96" y="31" width="38" height="21" rx="4" fill="#c1ccff"/><g fill="#ffdfa6"><rect x="68" y="87" width="32" height="20" rx="4"/><rect x="130" y="87" width="32" height="20" rx="4"/></g></g>
+      <path d="M26 45V23h21M183 23h21v22M26 96v22h21m136 0h21V96" stroke="#354eda" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M20 72h190" stroke="#5fe3c1" stroke-opacity=".42" stroke-width="12"/><path d="M20 72h190" stroke="#00a484" stroke-width="2.5"/>
+     </svg>
+     <h3 id="prompt">Add your book pages</h3>
+     <p id="hint">Fill the frame with one page in even light.</p>
+     <div class="actions">
+      <button id="upload"><svg><use href="#i-upload"/></svg>From gallery</button>
+      <button class="primary" id="take"><svg><use href="#i-cam"/></svg>Scan with camera</button>
+     </div>
+     <button id="example" class="link">Try a sample page <svg><use href="#i-arrow"/></svg></button>
+    </div>
+    <div id="stage" hidden>
+     <div id="frame">
+      <canvas id="view" width="1" height="1" aria-label="Page preview"></canvas>
+      <div id="outline" hidden></div>
+      <div id="editCrop" hidden><svg id="mask" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="shade" fill-rule="evenodd" fill="#0c15347a"/><polygon id="boundary" fill="none" stroke="#445dfd" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+     </div>
+    </div>
+   </div>
+   <input type="file" multiple accept="image/*" hidden id="files">
+   <input type="file" accept="image/*" capture="environment" hidden id="camera">
+   <div id="tools" hidden>
+    <div class="actions">
+     <button id="crop"><svg><use href="#i-crop"/></svg>Crop</button>
+     <button id="turn"><svg><use href="#i-rotate"/></svg>Rotate</button>
+     <button id="zoom"><svg><use href="#i-enlarge"/></svg>Zoom</button>
+     <button id="restore" class="link" hidden>Restore</button>
+    </div>
+   </div>
+   <div id="corners" hidden><p>Drag the corners to the page edges. Keep every line inside.</p>
+    <div class="actions"><button id="fullPhoto">Full photo</button><button id="spinPhoto">Rotate</button><button id="cancelCrop">Cancel</button><button id="confirmPhoto" class="primary" hidden>Read page</button><button id="applyCrop" class="primary">Apply &amp; scan</button></div>
+   </div>
+   <div id="settings"><p id="precisionHint">High accuracy checks the page twice. Choose Fast auto for a quicker scan.</p>
+    <label for="method">Reader</label>
+    <select id="method"><option id="dualMode" value="dual">High accuracy</option><option value="auto">Fast auto</option><option value="tess">Tesseract · English</option><option value="pp">PaddleOCR · lines</option></select>
+    <label class="check"><input type="checkbox" id="light" checked>Reduce shadows</label>
+    <label class="check" id="linesLabel" hidden><input type="checkbox" id="lines" checked>Fade ruling</label>
+    <label class="check" id="splitLabel"><input type="checkbox" id="split">Two-page spread</label>
+    <button id="rescan" class="primary" hidden>Rescan</button>
+   </div>
+   <div id="activity" hidden><div class="row"><span id="progressLabel"></span><span class="spacer"></span><button id="stop" class="link">Stop</button></div>
+    <progress max="100" value="0" aria-label="Reading page"></progress></div>
+   <div id="message" role="status"></div>
+  </section>
+  <section id="result"><div id="phoneNav" hidden><button id="backPhoto" class="soft">View photo</button><button id="nextPhoto" class="soft">Scan next page</button></div>
+   <div class="bar"><svg><use href="#i-text"/></svg><h2>Extracted text</h2><span class="spacer"></span><span id="count">0 words</span></div>
+   <div id="info" hidden><span id="used"></span><span class="spacer"></span><button id="previous" class="link" hidden>Previous result</button>
+    <button class="soft" id="review">Review lines</button></div>
+   <div id="inspect" hidden>
+    <div class="row"><span id="lineNum"></span><span class="spacer"></span><button id="prevLine" class="square" aria-label="Previous line"><svg><use href="#i-back"/></svg></button><button id="nextLine" class="square" aria-label="Next line"><svg><use href="#i-arrow"/></svg></button><button id="doneReview" class="link">Done</button></div>
+    <div id="snippet"><canvas id="detail" aria-label="Image of the selected text"></canvas></div>
+    <div id="lineText"></div>
+    <div id="choice" hidden><div id="otherText"></div><button class="soft" id="swapLine">Use other reading</button></div>
+    <button id="uncertain" class="link">Next uncertain line</button>
+   </div>
+   <details id="additional" hidden><summary id="extraTitle"></summary><p>Check these against the photo. Tap a line to copy it into the editor at the cursor.</p><div id="extraLines"></div></details>
+   <textarea id="output" spellcheck="false" aria-label="Extracted text" placeholder="Your editable text will appear here." readonly></textarea>
+   <div id="resultsBar">
+    <div class="row"><span id="note" role="status">Review and edit the text before saving.</span><span class="spacer"></span>
+     <select id="scope" hidden aria-label="Text to copy or save"><option value="current">This page</option><option value="all">All pages</option></select>
+    </div>
+    <div class="actions">
+     <button id="copyBtn" class="primary" disabled><svg><use href="#i-copy"/></svg>Copy text</button>
+     <button id="save" disabled><svg><use href="#i-download"/></svg>Save .txt</button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <footer><span id="foot">No account or API key needed. Save your text before closing.</span><span class="spacer"></span><button id="clear" class="link danger" hidden>Clear all pages</button></footer>
+</main>
+<dialog id="installDialog">
+ <div class="install-heading"><img src="apple-touch-icon.png" alt="" width="58" height="58"><div><h2 id="install-heading">Install PageLens Pro</h2><p>Text scanning, available offline.</p></div></div>
+ <div id="install-state" class="install-state"><svg><use href="#i-lock"/></svg><span id="install-status" role="status">Checking offline files…</span></div>
+ <button id="native-install" class="primary" hidden>Install app</button>
+ <div id="manual-install" hidden>
+  <h3>Android / desktop</h3><p>Open the site in Chrome or Edge. In the browser menu, choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. On desktop you may also see an install icon in the address bar.</p>
+  <h3>iPhone / iPad</h3><p>Open the site in Safari. Tap Share, choose <strong>Add to Home Screen</strong>, then tap Add.</p>
+ </div>
+ <div class="storage-help"><h3>Keep offline files</h3><p>Allow persistent storage if your browser supports it. This can reduce automatic removal of offline files. Clearing site data can still remove them.</p>
+  <button id="persist" class="soft">Protect offline files</button><p id="persist-status" role="status"></p></div>
+ <p class="install-reminder">Wait for Offline ready before disconnecting. Save extracted text before closing the app.</p>
+ <button id="closeInstall">Done</button>
+</dialog>
+<dialog id="guide">
+ <h2>Scanning guide</h2>
+ <h3>Books</h3><p>Use a flat page and even light. For two facing pages, centre the binding and tick Two-page spread. The left half is read first.</p>
+ <h3>Notebooks</h3><p>Use dark ink and shoot from directly above. Fade ruling softens pale horizontal lines. Try switching it off for pencil. Always check handwriting, especially joined letters, digits and symbols.</p>
+ <h3>Diagrams</h3><p>Each detected label is listed separately. This does not reconstruct arrows or shapes. Rotate sideways labels and crop tightly to recover missed text.</p>
+ <h3>Compare and correct</h3><p>High accuracy reads each English book page twice, first with Tesseract and then with PaddleOCR on a sharpened image. Use Review lines to compare differences. Fast auto skips the second reader if the first returns text. Change the reader and press Rescan to try the other engine. Previous result swaps the last two versions of the text. Review lines shows the original photo alongside the editor. Uncertainty flags are estimates, not a guarantee.</p>
+ <h3>Keep your work</h3><p>Scan several photos at once. Use the arrows to reorder pages and choose All pages to save together. Pages and edits are temporary. Save before closing. Keep a separate copy of the offline HTML on a laptop or drive.</p>
+ <button class="primary" id="closeGuide">Got it</button>
+</dialog>
+<dialog id="viewer"><div class="bar"><h2>Full image</h2><span class="spacer"></span><button id="sizeBtn" class="link">Zoom in</button><button id="closeViewer">Close</button></div><div id="pan"><canvas id="big"></canvas></div></dialog>
+<dialog id="copyFallback"><h2>Copy selected text</h2><p>Select Copy on your device or press Ctrl+C.</p><textarea id="copyArea" readonly aria-label="Text ready to copy"></textarea><button id="closeCopy">Close</button></dialog>
+<script src="vendor/tesseract.min.js"></script>
+<script src="ocr.js"></script>
+<script src="app.js"></script>
+<script src="capture.js"></script>
+<script src="pwa.js"></script>
+</body></html>
